@@ -1,0 +1,36 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets & local environment variables (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+
+# Local DuckDB warehouse & WAL files
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+warehouse/*.duckdb.tmp
+*.duckdb
+*.duckdb.wal
+
+# dbt build artifacts & logs
+target/
+dbt_packages/
+logs/
+**/target/
+**/dbt_packages/
+**/logs/
+
+# Large raw datasets (download via each use case's README instructions)
+use-cases/*/data/raw/
+raw/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
