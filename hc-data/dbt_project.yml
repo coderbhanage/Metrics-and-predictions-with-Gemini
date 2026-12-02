@@ -1,0 +1,17 @@
+name: hc_data
+version: "1.0.0"
+config-version: 2
+
+profile: hc_data
+
+model-paths: ["models"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  hc_data:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

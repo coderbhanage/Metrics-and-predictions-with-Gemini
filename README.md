@@ -2,7 +2,7 @@
 
 A modular, zero-budget healthcare analytics, survival/ML prediction, and operations platform built on **DuckDB + `dbt-core` + Python + Streamlit/Plotly + Gemini**, designed to grow cleanly as new business use cases are added.
 
-> **Status:** M0 complete (modular two-zone repo structure, governance docs, and `gh` CLI ready). Ready for M1 (`nsclc-survival` end-to-end slice + both web apps).  
+> **Status:** M1 complete (`nsclc-survival` end-to-end pipeline + Showcase & Ops websites verified locally). Next: M2 (`inpatient-plos` data layer & EDA notebook).  
 > **Not for clinical use.** All datasets are public and de-identified.
 
 ---
@@ -72,3 +72,23 @@ flowchart LR
 - **Zero Leakage:** Train-only imputation (NSCLC) and strict at-admission feature filtering (PLOS).
 
 See [`docs/ASSUMPTIONS_AND_DECISIONS.md`](docs/ASSUMPTIONS_AND_DECISIONS.md) and [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) for the full Decision Log, Assumption Register, and milestone gates.
+
+---
+
+## 5. Quickstart (macOS)
+
+```bash
+# 1. Create virtual environment and install all layer requirements
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r hc-data/requirements.txt -r hc-ml/requirements.txt -r hc-orchestrator/requirements.txt -r hc-web/requirements.txt
+
+# 2. Run the NSCLC end-to-end pipeline via the lightweight orchestrator
+python hc-orchestrator/runner.py --use-case nsclc_survival
+
+# 3. Launch Website 1 — Analytics & Graphs Showcase (http://localhost:8501)
+streamlit run hc-web/showcase/app.py --server.port 8501
+
+# 4. In a second terminal, launch Website 2 — Job Monitor & Orchestrator (http://localhost:8502)
+streamlit run hc-web/ops/app.py --server.port 8502
+```

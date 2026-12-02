@@ -1,0 +1,21 @@
+pipelines:
+  nsclc_survival:
+    display_name: "NSCLC Lung Cancer Survival Analysis"
+    status: active
+    description: "Ingest TCIA NSCLC-Radiomics CSV, run dbt staging/mart & tests, fit KM/Cox/AFT survival models, and write pre-computed outputs to DuckDB."
+    steps:
+      - name: "Load raw NSCLC CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_nsclc.py"]
+      - name: "Build & test dbt semantic mart"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_nsclc_patients", "sv_nsclc_cohort"]
+      - name: "Train & score survival models"
+        cwd: "."
+        cmd: ["{python}", "hc-ml/pipelines/nsclc_survival/score.py"]
+
+  inpatient_plos:
+    display_name: "Inpatient Prolonged Length of Stay (PLOS)"
+    status: planned_m2
+    description: "UCI Diabetes 130-US Hospitals ingestion, dbt semantic view, at-admission tree model, and TreeSHAP scoring (scheduled for M2-M3)."
+    steps: []
