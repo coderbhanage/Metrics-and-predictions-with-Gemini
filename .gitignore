@@ -26,6 +26,8 @@ logs/
 **/target/
 **/dbt_packages/
 **/logs/
+.user.yml
+**/.user.yml
 
 # Large raw datasets (download via each use case's README instructions)
 use-cases/*/data/raw/
