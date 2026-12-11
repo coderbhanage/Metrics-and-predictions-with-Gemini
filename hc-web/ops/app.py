@@ -60,33 +60,37 @@ k4.metric("Warehouse Tables & Views", table_count)
 st.divider()
 st.subheader("Trigger Use-Case Pipelines")
 
-cols = st.columns(len(pipelines))
-for idx, (key, cfg) in enumerate(pipelines.items()):
-    with cols[idx]:
-        st.markdown(f"### {cfg['display_name']}")
-        st.caption(cfg.get("description", ""))
-        status = cfg.get("status", "unknown")
-        if status == "active":
-            st.success("Status: Active")
-            steps = cfg.get("steps", [])
-            st.markdown("**DAG Steps:** " + " → ".join(s["name"] for s in steps))
-            if st.button(f"Run `{key}` Now", key=f"run_{key}", type="primary"):
-                with st.spinner(f"Running pipeline `{key}`..."):
-                    proc = subprocess.run(
-                        [_python_exec(), str(RUNNER_SCRIPT), "--use-case", key, "--triggered-by", "ops_ui"],
-                        cwd=str(REPO_ROOT),
-                        capture_output=True,
-                        text=True,
-                    )
-                if proc.returncode == 0:
-                    st.success(f"`{key}` finished successfully!")
+pipeline_items = list(pipelines.items())
+for row_start in range(0, len(pipeline_items), 2):
+    row_slice = pipeline_items[row_start : row_start + 2]
+    cols = st.columns(2)
+    for col_idx, (key, cfg) in enumerate(row_slice):
+        with cols[col_idx]:
+            with st.container(border=True):
+                st.markdown(f"### {cfg['display_name']}")
+                st.caption(cfg.get("description", ""))
+                status = cfg.get("status", "unknown")
+                if status == "active":
+                    st.success("Status: Active")
+                    steps = cfg.get("steps", [])
+                    st.markdown("**DAG Steps:** " + " → ".join(s["name"] for s in steps))
+                    if st.button(f"Run `{key}` Now", key=f"run_{key}", type="primary"):
+                        with st.spinner(f"Running pipeline `{key}`..."):
+                            proc = subprocess.run(
+                                [_python_exec(), str(RUNNER_SCRIPT), "--use-case", key, "--triggered-by", "ops_ui"],
+                                cwd=str(REPO_ROOT),
+                                capture_output=True,
+                                text=True,
+                            )
+                        if proc.returncode == 0:
+                            st.success(f"`{key}` finished successfully!")
+                        else:
+                            st.error(f"`{key}` failed (exit code {proc.returncode}).")
+                        with st.expander("Last Execution Output", expanded=(proc.returncode != 0)):
+                            st.code((proc.stdout or "") + "\n" + (proc.stderr or ""), language="text")
+                        st.rerun()
                 else:
-                    st.error(f"`{key}` failed (exit code {proc.returncode}).")
-                with st.expander("Last Execution Output", expanded=(proc.returncode != 0)):
-                    st.code((proc.stdout or "") + "\n" + (proc.stderr or ""), language="text")
-                st.rerun()
-        else:
-            st.info(f"Status: {status} (scheduled for upcoming milestone)")
+                    st.info(f"Status: {status} (scheduled for upcoming milestone)")
 
 st.divider()
 left, right = st.columns([3, 2])

@@ -2,7 +2,7 @@ pipelines:
   nsclc_survival:
     display_name: "NSCLC Lung Cancer Survival Analysis"
     status: active
-    description: "Ingest TCIA NSCLC-Radiomics CSV, run dbt staging/mart & tests, fit KM/Cox/AFT survival models, and write pre-computed outputs to DuckDB."
+    description: "Ingest TCIA NSCLC-Radiomics CSV, build & test dbt semantic mart, fit KM/Cox/AFT survival models, and write pre-computed tables to DuckDB."
     steps:
       - name: "Load raw NSCLC CSV"
         cwd: "."
@@ -15,7 +15,49 @@ pipelines:
         cmd: ["{python}", "hc-ml/pipelines/nsclc_survival/score.py"]
 
   inpatient_plos:
-    display_name: "Inpatient Prolonged Length of Stay (PLOS)"
-    status: planned_m2
-    description: "UCI Diabetes 130-US Hospitals ingestion, dbt semantic view, at-admission tree model, and TreeSHAP scoring (scheduled for M2-M3)."
-    steps: []
+    display_name: "Inpatient Prolonged Length of Stay (UCI Diabetes)"
+    status: active
+    description: "Load UCI Diabetes 130-US Hospitals (~101k stays) and build & test governed sv_inpatient_admissions mart (ML + TreeSHAP added in M3)."
+    steps:
+      - name: "Load raw UCI Diabetes CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_inpatient.py"]
+      - name: "Build & test sv_inpatient_admissions"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_inpatient_encounters", "sv_inpatient_admissions"]
+
+  clinical_risk_shap:
+    display_name: "Clinical Risk & TreeSHAP (10k Synthetic Vitals/Sepsis)"
+    status: active
+    description: "Load Kaggle synthetic clinical tabular dataset (10k rows) and build & test sv_clinical_risk_cohort mart (ML + TreeSHAP added in M3)."
+    steps:
+      - name: "Load raw Clinical Risk CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_clinical_risk.py"]
+      - name: "Build & test sv_clinical_risk_cohort"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_clinical_risk", "sv_clinical_risk_cohort"]
+
+  hospital_readmission_30k:
+    display_name: "Hospital 30-Day Readmission (30k Scale)"
+    status: active
+    description: "Load Kaggle 30k hospital readmission dataset and build & test sv_readmission_30k_cohort mart (ML + TreeSHAP added in M3)."
+    steps:
+      - name: "Load raw Readmission 30k CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_readmission_30k.py"]
+      - name: "Build & test sv_readmission_30k_cohort"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_readmission_30k", "sv_readmission_30k_cohort"]
+
+  hospital_ops_analytics:
+    display_name: "Hospital Operations & LOS/Cost Analytics (5k)"
+    status: active
+    description: "Load Kaggle hospital operations dataset (5k visits) and build & test sv_hospital_ops_visits semantic mart."
+    steps:
+      - name: "Load raw Hospital Ops CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_hospital_ops.py"]
+      - name: "Build & test sv_hospital_ops_visits"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_hospital_ops", "sv_hospital_ops_visits"]

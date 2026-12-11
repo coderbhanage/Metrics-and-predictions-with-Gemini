@@ -2,7 +2,7 @@
 
 A modular, zero-budget healthcare analytics, survival/ML prediction, and operations platform built on **DuckDB + `dbt-core` + Python + Streamlit/Plotly + Gemini**, designed to grow cleanly as new business use cases are added.
 
-> **Status:** M1 complete (`nsclc-survival` end-to-end pipeline + Showcase & Ops websites verified locally). Next: M2 (`inpatient-plos` data layer & EDA notebook).  
+> **Status:** M2 complete (5 active use cases with governed `dbt` semantic marts, executed `.ipynb` notebooks with saved answers, and Ops orchestrator verified). Next: M3 (Tabular ML + TreeSHAP pipelines).  
 > **Not for clinical use.** All datasets are public and de-identified.
 
 ---
