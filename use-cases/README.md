@@ -1,8 +1,8 @@
 # Business Use Cases Registry
 
-This folder is the **research and domain zone** of the platform. Each business use case has its own self-contained directory containing its dataset (or download instructions), exploratory/modeling Jupyter notebooks **with saved answers/outputs**, and reports.
+This folder is the **research and domain zone** of the platform. Each business use case lives in its own self-contained folder with its data (or download instructions), Jupyter notebooks **with saved answers/outputs**, and reports.
 
-Once a use case is validated here, its production pipeline is split cleanly into:
+Once validated here, each use case's production pipeline is split cleanly across:
 - `hc-data/` — ingestion loader + dbt staging/mart SQL models & tests
 - `hc-ml/pipelines/<use_case>/` — reproducible preprocessing, training & batch scoring
 - `hc-orchestrator/` — registered DAG step list for automated runs & monitoring
@@ -10,21 +10,22 @@ Once a use case is validated here, its production pipeline is split cleanly into
 
 ---
 
-## Active Use Cases
+## Active & Scoped Use Cases
 
-| Use Case | Folder | Dataset | Status | Production Pipeline |
+| Use Case | Folder | Dataset Source | Status | Production Layer |
 |---|---|---|---|---|
-| **NSCLC Lung Cancer Survival Analysis** | [`nsclc-survival/`](nsclc-survival/) | TCIA NSCLC-Radiomics (422 patients, public) | Research complete (`.ipynb` + PDF); ready for M1 productionization | M1 (`hc-data`, `hc-ml`, `hc-web`) |
-| **Inpatient Prolonged Length of Stay (PLOS)** | [`inpatient-plos/`](inpatient-plos/) | UCI Diabetes 130-US Hospitals (~101k stays, public) | Scoped; dataset download & EDA in M2 | M2–M4 (`hc-data`, `hc-ml`, `hc-web`) |
+| **NSCLC Lung Cancer Survival** | [`nsclc-survival/`](nsclc-survival/) | TCIA NSCLC-Radiomics (422 patients) | **Live (M1)** | `hc-data`, `hc-ml`, `hc-orchestrator`, `hc-web` |
+| **Inpatient Prolonged Length of Stay (PLOS)** | [`inpatient-plos/`](inpatient-plos/) | UCI Diabetes 130-US Hospitals (~101k stays) | **Building (M2)** | `hc-data` (M2), `hc-ml` + SHAP (M3), `hc-web` (M4) |
+| **Clinical Risk & TreeSHAP (Vitals/Sepsis/Readmission)** | [`clinical-risk-shap/`](clinical-risk-shap/) | Kaggle `uom190346a/synthetic-clinical-tabular-dataset` (10k rows, Apache 2.0) | **Building (M2)** | `hc-data` (M2), `hc-ml` + SHAP (M3), `hc-web` (M4) |
+| **Hospital 30-Day Readmission (30k Scale)** | [`hospital-readmission-30k/`](hospital-readmission-30k/) | Kaggle `siddharth0935/hospital-readmission-predictionsynthetic-dataset` (30k rows) | **Building (M2)** | `hc-data` (M2), `hc-ml` + SHAP (M3), `hc-web` (M4) |
+| **Hospital Ops & LOS/Cost Analytics** | [`hospital-ops-analytics/`](hospital-ops-analytics/) | Kaggle `abbas829/healthcare-patient-analytics-dataset` (~93 KB, CC BY-SA 4.0) | Scoped (M2/M4) | KPI Drill-down + Showcase |
+| **Global Oncology Clinical Trials (2020–2024)** | [`oncology-clinical-trials/`](oncology-clinical-trials/) | Kaggle `abdurrahmanhakanacar/global-oncology-clinical-trials-2020-2024` (10k+ trials) | Scoped (M5) | Oncology KPIs + Showcase |
+| **Clinical NLP NER (Diseases & Treatments)** | [`clinical-nlp-ner/`](clinical-nlp-ner/) | Kaggle `marusagar/identifying-entities-in-healthcare-data-f1-93` (CRF NER) | Scoped (M5) | CPU CRF Pipeline + Span UI |
 
 ---
 
 ## Rules for Adding a New Use Case
 
-1. Create `use-cases/<use-case-slug>/` with:
-   - `README.md` — clinical/business problem, label definition, leakage rules, dataset source
-   - `data/` — commit small public, de-identified CSVs (`< 5 MB`); place large files in `data/raw/` (git-ignored) with download instructions in `README.md`
-   - `notebooks/` — `.ipynb` files with saved outputs/answers (never include API keys or real PHI)
-   - `reports/` — PDFs, slide decks, or summary artifacts
-2. Register the new use case in the table above.
-3. Follow `docs/ASSUMPTIONS_AND_DECISIONS.md` before promoting into `hc-data/`, `hc-ml/`, `hc-orchestrator/`, and `hc-web/`.
+1. Create `use-cases/<use-case-slug>/` with `README.md`, `data/` (small public CSVs `< 5 MB`) or `data/raw/` (git-ignored for larger datasets), `notebooks/` (`.ipynb` with saved outputs/answers), and `reports/`.
+2. Never include real PHI or API keys in datasets or notebook outputs.
+3. Document label definitions, leakage exclusions, and verified row counts before promoting to `hc-data/`, `hc-ml/`, `hc-orchestrator/`, and `hc-web/`.

@@ -39,6 +39,7 @@
 | **D4** | **Single GitHub repo** (`Metrics-and-predictions-with-Gemini`) + **`gh` CLI** installed | Easier branching/PRs than 3 separate repos while keeping strict folder isolation | User | 2026-12-01 |
 | **D5** | **Two-zone layout:** `use-cases/` (research data + `.ipynb` with answers + reports) separated from production layers (`hc-data`, `hc-ml`, `hc-orchestrator`, `hc-web`) | Cleanly scales to new business use cases without mixing exploratory notebooks and production code | User | 2026-12-02 |
 | **D6** | **Two Streamlit + Plotly web apps** (`hc-web/showcase` + `hc-web/ops`) + **lightweight Python/DuckDB orchestrator** (`hc-orchestrator`); build `nsclc-survival` end-to-end in M1, then `inpatient-plos` in M2–M4 | Zero budget, pure Python, avoids Airflow/React overhead; NSCLC code/data already exist so M1 proves the entire multi-use-case platform early | User | 2026-12-02 |
+| **D7** | **Keep UCI Diabetes (`inpatient-plos`) AND add both Kaggle readmission datasets cleanly as separate `use-cases/` folders** (`clinical-risk-shap/` + `hospital-readmission-30k/`), plus register `hospital-ops-analytics/`, `oncology-clinical-trials/`, and `clinical-nlp-ner/` | Preserves clean domain isolation across all datasets so each has its own data, `.ipynb` answers, dbt mart, and ML pipeline without schema collisions | User | 2026-12-10 |
 
 ---
 
