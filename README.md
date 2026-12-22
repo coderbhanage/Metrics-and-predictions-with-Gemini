@@ -2,8 +2,8 @@
 
 A modular, zero-budget healthcare analytics, survival/ML prediction, and operations platform built on **DuckDB + `dbt-core` + Python + Streamlit/Plotly + Gemini**, designed to grow cleanly as new business use cases are added.
 
-> **Status:** M2 complete (5 active use cases with governed `dbt` semantic marts, executed `.ipynb` notebooks with saved answers, and Ops orchestrator verified). Next: M3 (Tabular ML + TreeSHAP pipelines).  
-> **Not for clinical use.** All datasets are public and de-identified.
+> **Status:** M3 complete (6 active use cases, 4 LightGBM + TreeSHAP pipelines + NSCLC survival live in DuckDB, cross-linked Knowledge Base under `docs/00-index/`, and static Metadata & Lineage website at `hc-web/metadata-site/index.html`). Next: M4 (Showcase pages for tabular SHAP + guardrailed Gemini chat).  
+> **Not for clinical use.** All datasets are public, de-identified, or experimental synthetic.
 
 ---
 

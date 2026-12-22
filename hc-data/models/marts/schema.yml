@@ -117,3 +117,29 @@ models:
           - accepted_values:
               arguments:
                 values: ['Low', 'Medium', 'High']
+
+  - name: sv_colorectal_screening
+    description: "Governed semantic view for experimental synthetic colorectal cancer likelihood screening (5,000 rows, MET-006)."
+    columns:
+      - name: patient_id
+        tests: [not_null, unique]
+      - name: sex
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['female', 'male']
+      - name: colorectal_cancer_flag
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: is_synthetic
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true]
+                quote: false

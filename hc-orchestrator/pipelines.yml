@@ -1,6 +1,6 @@
 pipelines:
   nsclc_survival:
-    display_name: "NSCLC Lung Cancer Survival Analysis"
+    display_name: "NSCLC Lung Cancer Survival Analysis (PROJ-001)"
     status: active
     description: "Ingest TCIA NSCLC-Radiomics CSV, build & test dbt semantic mart, fit KM/Cox/AFT survival models, and write pre-computed tables to DuckDB."
     steps:
@@ -15,9 +15,9 @@ pipelines:
         cmd: ["{python}", "hc-ml/pipelines/nsclc_survival/score.py"]
 
   inpatient_plos:
-    display_name: "Inpatient Prolonged Length of Stay (UCI Diabetes)"
+    display_name: "Inpatient Prolonged Length of Stay — UCI Diabetes (PROJ-002)"
     status: active
-    description: "Load UCI Diabetes 130-US Hospitals (~101k stays) and build & test governed sv_inpatient_admissions mart (ML + TreeSHAP added in M3)."
+    description: "Load UCI Diabetes (~101k stays), build & test sv_inpatient_admissions, and run at-admission LightGBM + TreeSHAP batch scoring."
     steps:
       - name: "Load raw UCI Diabetes CSV"
         cwd: "."
@@ -25,11 +25,14 @@ pipelines:
       - name: "Build & test sv_inpatient_admissions"
         cwd: "hc-data"
         cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_inpatient_encounters", "sv_inpatient_admissions"]
+      - name: "Train & score LightGBM + TreeSHAP (PLOS)"
+        cwd: "."
+        cmd: ["{python}", "hc-ml/pipelines/inpatient_plos/train_and_score.py"]
 
   clinical_risk_shap:
-    display_name: "Clinical Risk & TreeSHAP (10k Synthetic Vitals/Sepsis)"
+    display_name: "Clinical Risk & TreeSHAP — 10k Vitals/Sepsis (PROJ-003)"
     status: active
-    description: "Load Kaggle synthetic clinical tabular dataset (10k rows) and build & test sv_clinical_risk_cohort mart (ML + TreeSHAP added in M3)."
+    description: "Load Kaggle synthetic clinical dataset (10k), build & test sv_clinical_risk_cohort, and run LightGBM + TreeSHAP for 30-day readmission."
     steps:
       - name: "Load raw Clinical Risk CSV"
         cwd: "."
@@ -37,11 +40,14 @@ pipelines:
       - name: "Build & test sv_clinical_risk_cohort"
         cwd: "hc-data"
         cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_clinical_risk", "sv_clinical_risk_cohort"]
+      - name: "Train & score LightGBM + TreeSHAP (Clinical Risk)"
+        cwd: "."
+        cmd: ["{python}", "hc-ml/pipelines/clinical_risk_shap/train_and_score.py"]
 
   hospital_readmission_30k:
-    display_name: "Hospital 30-Day Readmission (30k Scale)"
+    display_name: "Hospital 30-Day Readmission — 30k Scale (PROJ-004)"
     status: active
-    description: "Load Kaggle 30k hospital readmission dataset and build & test sv_readmission_30k_cohort mart (ML + TreeSHAP added in M3)."
+    description: "Load Kaggle 30k readmission dataset, build & test sv_readmission_30k_cohort, and run LightGBM + TreeSHAP batch scoring."
     steps:
       - name: "Load raw Readmission 30k CSV"
         cwd: "."
@@ -49,9 +55,12 @@ pipelines:
       - name: "Build & test sv_readmission_30k_cohort"
         cwd: "hc-data"
         cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_readmission_30k", "sv_readmission_30k_cohort"]
+      - name: "Train & score LightGBM + TreeSHAP (Readmission 30k)"
+        cwd: "."
+        cmd: ["{python}", "hc-ml/pipelines/hospital_readmission_30k/train_and_score.py"]
 
   hospital_ops_analytics:
-    display_name: "Hospital Operations & LOS/Cost Analytics (5k)"
+    display_name: "Hospital Operations & LOS/Cost Analytics — 5k (PROJ-005)"
     status: active
     description: "Load Kaggle hospital operations dataset (5k visits) and build & test sv_hospital_ops_visits semantic mart."
     steps:
@@ -61,3 +70,18 @@ pipelines:
       - name: "Build & test sv_hospital_ops_visits"
         cwd: "hc-data"
         cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_hospital_ops", "sv_hospital_ops_visits"]
+
+  colorectal_cancer_likelihood:
+    display_name: "Colorectal Cancer Likelihood — Experimental Synthetic (PROJ-006)"
+    status: active
+    description: "Generate experimental 5k synthetic colorectal screening cohort (D9), build & test sv_colorectal_screening, and run LightGBM + TreeSHAP."
+    steps:
+      - name: "Generate & load synthetic colorectal screening CSV"
+        cwd: "."
+        cmd: ["{python}", "hc-data/loaders/load_colorectal_synthetic.py"]
+      - name: "Build & test sv_colorectal_screening"
+        cwd: "hc-data"
+        cmd: ["{dbt}", "build", "--profiles-dir", ".", "--select", "stg_colorectal_screening", "sv_colorectal_screening"]
+      - name: "Train & score LightGBM + TreeSHAP (Colorectal)"
+        cwd: "."
+        cmd: ["{python}", "hc-ml/pipelines/colorectal_cancer/train_and_score.py"]
